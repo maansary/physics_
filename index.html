@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبر الفيزياء التفاعلي | Interactive Physics Sandbox</title>
+    <!-- Fonts: Tajawal for Arabic, Outfit for English/Numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header glass">
+            <div class="header-logo">
+                <div class="logo-icon">⚛</div>
+                <div class="logo-text">
+                    <h1 data-i18n="title">مختبر الفيزياء التفاعلي</h1>
+                    <p data-i18n="subtitle">محاكاة فيزيائية ثنائية الأبعاد في الزمن الحقيقي</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="langToggle" class="btn btn-secondary btn-glow">
+                    <span class="lang-text">English</span>
+                </button>
+                <button id="globalResetBtn" class="btn btn-danger btn-glow" data-i18n="reset">إعادة ضبط</button>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="main-content">
+            <!-- CONTROLS SIDEBAR -->
+            <section class="controls-sidebar glass">
+                <!-- EXPERIMENT SELECTOR TABS -->
+                <div class="tabs-container">
+                    <h3 data-i18n="selectExperiment">اختر التجربة</h3>
+                    <div class="experiment-tabs">
+                        <button class="tab-btn active" data-experiment="gravity">
+                            <span class="tab-icon">🪐</span>
+                            <span class="tab-label" data-i18n="expGravity">الجاذبية الحرّة</span>
+                        </button>
+                        <button class="tab-btn" data-experiment="projectile">
+                            <span class="tab-icon">🎯</span>
+                            <span class="tab-label" data-i18n="expProjectile">المقذوفات</span>
+                        </button>
+                        <button class="tab-btn" data-experiment="orbit">
+                            <span class="tab-icon">☀️</span>
+                            <span class="tab-label" data-i18n="expOrbit">المدار الفلكي</span>
+                        </button>
+                        <button class="tab-btn" data-experiment="spring">
+                            <span class="tab-icon">🌀</span>
+                            <span class="tab-label" data-i18n="expSpring">النابض والكتلة</span>
+                        </button>
+                        <button class="tab-btn" data-experiment="collision">
+                            <span class="tab-icon">💥</span>
+                            <span class="tab-label" data-i18n="expCollision">التصادمات</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DYNAMIC CONTROL PANELS -->
+                <div class="parameters-container">
+                    <h3 data-i18n="parameters">معاملات التجربة</h3>
+
+                    <!-- Sliders common and specific. We display them conditionally via JS/CSS -->
+                    <!-- Gravity Slider -->
+                    <div class="slider-group" data-experiments="gravity,projectile,orbit,spring">
+                        <div class="slider-header">
+                            <label for="sliderGravity" data-i18n="paramGravity">تسارع الجاذبية</label>
+                            <span class="slider-val" id="valGravity">9.8 m/s²</span>
+                        </div>
+                        <input type="range" id="sliderGravity" min="0" max="30" step="0.1" value="9.8">
+                    </div>
+
+                    <!-- Mass Slider -->
+                    <div class="slider-group" data-experiments="gravity,projectile,spring">
+                        <div class="slider-header">
+                            <label for="sliderMass" data-i18n="paramMass">الكتلة</label>
+                            <span class="slider-val" id="valMass">5 kg</span>
+                        </div>
+                        <input type="range" id="sliderMass" min="0.5" max="50" step="0.5" value="5">
+                    </div>
+
+                    <!-- Restitution Slider -->
+                    <div class="slider-group" data-experiments="gravity">
+                        <div class="slider-header">
+                            <label for="sliderRestitution" data-i18n="paramRestitution">معامل الارتداد (المرونة)</label>
+                            <span class="slider-val" id="valRestitution">0.7</span>
+                        </div>
+                        <input type="range" id="sliderRestitution" min="0" max="1" step="0.05" value="0.7">
+                    </div>
+
+                    <!-- Friction / Air Resistance Slider -->
+                    <div class="slider-group" data-experiments="gravity,projectile,orbit">
+                        <div class="slider-header">
+                            <label for="sliderFriction" data-i18n="paramFriction">مقاومة الهواء (الاحتكاك)</label>
+                            <span class="slider-val" id="valFriction">0.01</span>
+                        </div>
+                        <input type="range" id="sliderFriction" min="0" max="0.1" step="0.001" value="0.01">
+                    </div>
+
+                    <!-- Projectile Specific: Launch Angle -->
+                    <div class="slider-group" data-experiments="projectile">
+                        <div class="slider-header">
+                            <label for="sliderAngle" data-i18n="paramAngle">زاوية الإطلاق</label>
+                            <span class="slider-val" id="valAngle">45°</span>
+                        </div>
+                        <input type="range" id="sliderAngle" min="0" max="90" step="1" value="45">
+                    </div>
+
+                    <!-- Projectile Specific: Launch Speed -->
+                    <div class="slider-group" data-experiments="projectile">
+                        <div class="slider-header">
+                            <label for="sliderSpeed" data-i18n="paramSpeed">سرعة الإطلاق</label>
+                            <span class="slider-val" id="valSpeed">20 m/s</span>
+                        </div>
+                        <input type="range" id="sliderSpeed" min="5" max="40" step="0.5" value="20">
+                    </div>
+
+                    <!-- Spring Specific: Stiffness (k) -->
+                    <div class="slider-group" data-experiments="spring">
+                        <div class="slider-header">
+                            <label for="sliderStiffness" data-i18n="paramStiffness">صلابة النابض (k)</label>
+                            <span class="slider-val" id="valStiffness">50 N/m</span>
+                        </div>
+                        <input type="range" id="sliderStiffness" min="10" max="150" step="1" value="50">
+                    </div>
+
+                    <!-- Spring Specific: Damping (c) -->
+                    <div class="slider-group" data-experiments="spring">
+                        <div class="slider-header">
+                            <label for="sliderDamping" data-i18n="paramDamping">معامل التخميد (c)</label>
+                            <span class="slider-val" id="valDamping">1.5 N·s/m</span>
+                        </div>
+                        <input type="range" id="sliderDamping" min="0" max="10" step="0.1" value="1.5">
+                    </div>
+
+                    <!-- Collisions Lab Specific: Restitution (e) -->
+                    <div class="slider-group" data-experiments="collision">
+                        <div class="slider-header">
+                            <label for="sliderCollisionRestitution" data-i18n="paramRestitution">معامل الارتداد (المرونة)</label>
+                            <span class="slider-val" id="valCollisionRestitution">1.0</span>
+                        </div>
+                        <input type="range" id="sliderCollisionRestitution" min="0" max="1" step="0.05" value="1.0">
+                    </div>
+
+                    <!-- Collisions Lab Specific: Mass of Ball 1 & 2 -->
+                    <div class="slider-group" data-experiments="collision">
+                        <div class="slider-header">
+                            <label for="sliderMass1" data-i18n="paramMass1">كتلة الجسم الأول (أزرق)</label>
+                            <span class="slider-val" id="valMass1">2 kg</span>
+                        </div>
+                        <input type="range" id="sliderMass1" min="1" max="20" step="0.5" value="2">
+                    </div>
+                    <div class="slider-group" data-experiments="collision">
+                        <div class="slider-header">
+                            <label for="sliderMass2" data-i18n="paramMass2">كتلة الجسم الثاني (وردي)</label>
+                            <span class="slider-val" id="valMass2">5 kg</span>
+                        </div>
+                        <input type="range" id="sliderMass2" min="1" max="20" step="0.5" value="5">
+                    </div>
+
+                    <!-- Collisions Lab Specific: Velocity of Ball 1 & 2 -->
+                    <div class="slider-group" data-experiments="collision">
+                        <div class="slider-header">
+                            <label for="sliderVel1" data-i18n="paramVel1">سرعة الجسم الأول</label>
+                            <span class="slider-val" id="valVel1">4 m/s</span>
+                        </div>
+                        <input type="range" id="sliderVel1" min="-10" max="10" step="0.5" value="4">
+                    </div>
+                    <div class="slider-group" data-experiments="collision">
+                        <div class="slider-header">
+                            <label for="sliderVel2" data-i18n="paramVel2">سرعة الجسم الثاني</label>
+                            <span class="slider-val" id="valVel2">-2 m/s</span>
+                        </div>
+                        <input type="range" id="sliderVel2" min="-10" max="10" step="0.5" value="-2">
+                    </div>
+
+                    <!-- Planetary Specific: Gravitational Constant G -->
+                    <div class="slider-group" data-experiments="orbit">
+                        <div class="slider-header">
+                            <label for="sliderG" data-i18n="paramG">ثابت الجاذبية الكوني (G)</label>
+                            <span class="slider-val" id="valG">1000</span>
+                        </div>
+                        <input type="range" id="sliderG" min="100" max="5000" step="100" value="1000">
+                    </div>
+                    <div class="slider-group" data-experiments="orbit">
+                        <div class="slider-header">
+                            <label for="sliderSunMass" data-i18n="paramSunMass">كتلة النجم المركزي</label>
+                            <span class="slider-val" id="valSunMass">20000 kg</span>
+                        </div>
+                        <input type="range" id="sliderSunMass" min="5000" max="100000" step="5000" value="20000">
+                    </div>
+                </div>
+
+                <!-- VECTOR VISUALIZATION CONTROLS -->
+                <div class="vector-panel">
+                    <h4 data-i18n="vectors">عرض المتجهات الفيزيائية</h4>
+                    <div class="checkbox-group">
+                        <label class="switch-container">
+                            <input type="checkbox" id="checkVelocity" checked>
+                            <span class="switch-slider"></span>
+                            <span class="switch-label" data-i18n="velVector">متجه السرعة (أزرق سماوي)</span>
+                        </label>
+                    </div>
+                    <div class="checkbox-group">
+                        <label class="switch-container">
+                            <input type="checkbox" id="checkAcceleration" checked>
+                            <span class="switch-slider"></span>
+                            <span class="switch-label" data-i18n="accVector">متجه القوة/التسارع (وردي)</span>
+                        </label>
+                    </div>
+                    <div class="checkbox-group">
+                        <label class="switch-container">
+                            <input type="checkbox" id="checkTrails" checked>
+                            <span class="switch-slider"></span>
+                            <span class="switch-label" data-i18n="showTrails">مسارات الحركة (أثر ذيلي)</span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SIMULATION & VISUALIZATION CANVAS AREA -->
+            <section class="simulation-area">
+                <!-- MAIN PHYSICS CANVAS CARD -->
+                <div class="canvas-card glass">
+                    <div class="canvas-header">
+                        <span class="badge" id="experimentBadge" data-i18n="expGravity">الجاذبية الحرّة</span>
+                        <div class="canvas-status">
+                            <span class="status-indicator"></span>
+                            <span id="fpsCounter">FPS: 60</span>
+                        </div>
+                    </div>
+                    
+                    <div class="canvas-wrapper">
+                        <canvas id="physicsCanvas"></canvas>
+                        
+                        <!-- Overlay controls inside canvas -->
+                        <div class="overlay-hint" id="canvasHint" data-i18n="hintGravity">
+                            اسحب وأفلت لإلقاء الكرة، أو انقر لإنشاء كرات جديدة.
+                        </div>
+
+                        <!-- Projectile launch button -->
+                        <button id="projectileFireBtn" class="btn btn-primary btn-glow projectile-only" data-i18n="fire">إطلاق!</button>
+                    </div>
+
+                    <!-- RUNTIME CONTROLS -->
+                    <div class="canvas-controls">
+                        <button id="playPauseBtn" class="btn btn-primary btn-glow">
+                            <span class="btn-icon">⏸</span> <span data-i18n="pause">إيقاف مؤقت</span>
+                        </button>
+                        <button id="stepBtn" class="btn btn-secondary btn-glow" data-i18n="step">خطوة</button>
+                        <button id="clearTrailsBtn" class="btn btn-secondary btn-glow" data-i18n="clear">مسح المسار</button>
+                    </div>
+                </div>
+
+                <!-- LIVE METRICS & REALTIME PLOT -->
+                <div class="data-card glass">
+                    <div class="data-header">
+                        <h4 data-i18n="liveAnalysis">التحليل البياني المباشر (مخطط الطاقة)</h4>
+                        <div class="data-legend">
+                            <span class="legend-item"><span class="legend-color ke"></span><span data-i18n="legendKE">الحركية (KE)</span></span>
+                            <span class="legend-item"><span class="legend-color pe"></span><span data-i18n="legendPE">الوضع (PE)</span></span>
+                            <span class="legend-item"><span class="legend-color te"></span><span data-i18n="legendTE">الكلية (TE)</span></span>
+                        </div>
+                    </div>
+                    <div class="data-grid">
+                        <div class="graph-wrapper">
+                            <canvas id="graphCanvas"></canvas>
+                        </div>
+                        <div class="metrics-panel">
+                            <h5 data-i18n="numericalMetrics">القيم الحسابية</h5>
+                            <div class="metric-row">
+                                <span class="metric-label" id="metric1Label" data-i18n="lblPos">الموضع (X, Y):</span>
+                                <span class="metric-value" id="metric1Val">0.00, 0.00 m</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label" id="metric2Label" data-i18n="lblVel">السرعة المتجهة:</span>
+                                <span class="metric-value" id="metric2Val">0.00 m/s</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label" id="metric3Label" data-i18n="lblAcc">التسارع:</span>
+                                <span class="metric-value" id="metric3Val">0.00 m/s²</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label" id="metricEnergyLabel" data-i18n="lblEnergy">إجمالي الطاقة:</span>
+                                <span class="metric-value" id="metricEnergyVal">0.00 J</span>
+                            </div>
+                            <!-- Extra project details, e.g. range/flight time for projectiles -->
+                            <div class="extra-metrics" id="extraMetricsPanel">
+                                <hr class="divider">
+                                <div class="metric-row">
+                                    <span class="metric-label" id="extra1Label">المدى الأفقي:</span>
+                                    <span class="metric-value" id="extra1Val">0.00 m</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label" id="extra2Label">أقصى ارتفاع:</span>
+                                    <span class="metric-value" id="extra2Val">0.00 m</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Physics sandbox logic scripts -->
+    <script src="physics.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
